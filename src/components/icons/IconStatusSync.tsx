@@ -9,7 +9,7 @@ import './IconStatusSync.scss';
  * NOTE: This constant guarantees that all sync statuses are covered.
  */
 const icons: {
-  [K in SyncStatus]: JSX.Element;
+  [K in SyncStatus]: React.JSX.Element;
 } = {
   // Synced icons representing an application that is in sync with its desired state.
   [SyncStatus.Synced]: (

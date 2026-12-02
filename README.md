@@ -25,11 +25,17 @@ ArgoCD Application Map is an ArgoCD extension that provides an interactive visua
 
 ### Prerequisites
 
-- ArgoCD v2.x or later
+- Argo CD 3.5 or later. These versions provide React 19 and its JSX runtime to extensions;
+  earlier versions use React 16 and are not supported by the current React Flow dependency.
+- A modern browser with ES2020 and BigInt support.
 
 ### Install UI Extension
 
 The UI extension needs to be installed by mounting the React component in Argo CD API server. This process can be automated by using the argocd-extension-installer. This installation method will run an init container that will download, extract and place the file in the correct location.
+
+The examples below use a release from this fork. Replace `<VERSION>` with a published version
+such as `1.2.3`. The Argo CD server must be able to download the release assets; private
+repositories require appropriate authentication.
 
 #### Helm
 
@@ -43,9 +49,9 @@ server:
       - name: extension-application-map
         env:
           - name: EXTENSION_URL
-            value: https://github.com/chezmoidotsh/argocd-extension-application-map/releases/download/v1.1.0/extension-application-map.tar
+            value: https://github.com/DeWildeDaan/argocd-extension-application-map/releases/download/v<VERSION>/extension-application-map.tar
           - name: EXTENSION_CHECKSUM_URL
-            value: https://github.com/chezmoidotsh/argocd-extension-application-map/releases/download/v1.1.0/extension-application-map_checksums.txt
+            value: https://github.com/DeWildeDaan/argocd-extension-application-map/releases/download/v<VERSION>/extension-application-map_checksums.txt
 ```
 
 #### Kustomize
@@ -65,9 +71,9 @@ spec:
           image: quay.io/argoprojlabs/argocd-extension-installer:v0.0.1
           env:
             - name: EXTENSION_URL
-              value: https://github.com/chezmoidotsh/argocd-extension-application-map/releases/download/v1.1.0/extension-application-map.tar
+              value: https://github.com/DeWildeDaan/argocd-extension-application-map/releases/download/v<VERSION>/extension-application-map.tar
             - name: EXTENSION_CHECKSUM_URL
-              value: https://github.com/chezmoidotsh/argocd-extension-application-map/releases/download/v1.1.0/extension-application-map_checksums.txt
+              value: https://github.com/DeWildeDaan/argocd-extension-application-map/releases/download/v<VERSION>/extension-application-map_checksums.txt
           volumeMounts:
             - name: extensions
               mountPath: /tmp/extensions/
@@ -83,6 +89,19 @@ spec:
         - name: extensions
           emptyDir: {}
 ```
+
+### Publishing a fork release
+
+After merging changes to `main`, enable GitHub Actions for the fork and run **Actions →
+Publish Extension Release → Run workflow**, selecting `main` and entering a new version.
+The workflow tests, type-checks and builds the selected commit, then publishes a GitHub
+release with the archive and checksum. Versions containing a prerelease suffix, such as
+`1.2.3-rc.1`, are published as prereleases. No npm package is published.
+The repository's Actions settings must allow the workflow to write repository contents.
+
+The version must not already have a tag. If publishing fails after the tag is created,
+inspect the draft release and tag before retrying; remove the incomplete draft and tag
+or finish publishing the draft manually.
 
 ## Features
 

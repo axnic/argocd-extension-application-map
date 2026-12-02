@@ -178,8 +178,6 @@ The edges forming the cycle should appear with a red halo effect and pulse anima
     },
   },
   play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-
     // Wait for the graph to render
     await new Promise((resolve) => setTimeout(resolve, 1000));
 

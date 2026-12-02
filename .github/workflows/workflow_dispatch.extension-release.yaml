@@ -1,0 +1,85 @@
+# yaml-language-server: $schema=https://json.schemastore.org/github-workflow.json
+
+name: Publish Extension Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Release version (for example 1.2.3 or 1.2.3-rc.1)"
+        required: true
+        type: string
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+permissions: {}
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - name: Validate release version
+        id: version
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          if [[ "$GITHUB_REF" != "refs/heads/main" ]]; then
+            echo "::error::Select main when running this workflow."
+            exit 1
+          fi
+          if [[ ! "$VERSION" =~ ^v?(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-[0-9A-Za-z]+([.-][0-9A-Za-z]+)*)?$ ]]; then
+            echo "::error::Enter a version such as 1.2.3 or 1.2.3-rc.1."
+            exit 1
+          fi
+          echo "tag=v${VERSION#v}" >> "$GITHUB_OUTPUT"
+
+      - name: Checkout selected commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install tools via mise
+        uses: jdx/mise-action@9149ea85001c7435d5a66bb127d6a1b6227cb0a5 # v5.0.0
+        with:
+          cache: true
+          cache_key: "mise-v1-{{platform}}-{{file_hash}}"
+
+      - name: Run tests
+        run: mise run ci:test
+
+      - name: Type-check
+        run: pnpm exec tsc --noEmit
+
+      - name: Build extension archive
+        run: mise run ci:build
+
+      - name: Verify archive and create checksum
+        run: |
+          set -euo pipefail
+          tar -tf dist/extension-application-map.tar > "$RUNNER_TEMP/archive-contents"
+          grep -Fx 'resources/extension-application-map.js/extension-application-map.js' "$RUNNER_TEMP/archive-contents"
+          (cd dist && sha256sum extension-application-map.tar > extension-application-map_checksums.txt)
+          (cd dist && sha256sum -c extension-application-map_checksums.txt)
+
+      - name: Create tag and publish release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ steps.version.outputs.tag }}
+        run: |
+          set -euo pipefail
+          gh api --method POST "repos/$GITHUB_REPOSITORY/git/refs" \
+            -f "ref=refs/tags/$TAG" -f "sha=$GITHUB_SHA"
+          flags=(--verify-tag --draft --generate-notes --title "$TAG")
+          if [[ "$TAG" == *-* ]]; then
+            flags+=(--prerelease)
+          fi
+          gh release create "$TAG" "${flags[@]}" \
+            dist/extension-application-map.tar \
+            dist/extension-application-map_checksums.txt
+          gh release edit "$TAG" --draft=false

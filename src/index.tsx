@@ -10,7 +10,7 @@ import { StatusPanel } from './components/status-panel';
 import { useApplicationSSE } from './hooks/useApplicationSSE';
 import { useThrottledValue } from './hooks/useThrottledValue';
 import './styles/index.scss';
-import { Application, ApplicationSet, isApplication } from './types';
+import { isApplication } from './types';
 import { ApplicationGraphNode, ConnectionStatus, RankDirection, SSEEvent } from './types';
 import { processSSEEvent } from './utils/processSSEEvent';
 

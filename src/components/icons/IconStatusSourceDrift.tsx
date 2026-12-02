@@ -10,7 +10,7 @@ import './IconStatusSourceDrift.scss';
  * Conform status returns null to not display any icon when sources are conforming.
  */
 const icons: {
-  [K in SourceDriftStatus]: JSX.Element;
+  [K in SourceDriftStatus]: React.JSX.Element | null;
 } = {
   // Conform - no icon displayed when sources are conforming to their reference.
   [SourceDriftStatus.Conform]: null,

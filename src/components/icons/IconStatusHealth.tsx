@@ -9,7 +9,7 @@ import './IconStatusHealth.scss';
  * NOTE: This constant guarantees that all health statuses are covered.
  */
 const icons: {
-  [K in HealthStatus]: JSX.Element;
+  [K in HealthStatus]: React.JSX.Element;
 } = {
   // Healthy icons representing an application that is in good health.
   [HealthStatus.Healthy]: (
