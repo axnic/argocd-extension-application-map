@@ -9,7 +9,7 @@ import './IconStatusConnection.scss';
  * NOTE: This constant guarantees that all connection statuses are covered.
  */
 const icons: {
-  [K in ConnectionStatus]: JSX.Element;
+  [K in ConnectionStatus]: React.JSX.Element;
 } = {
   // Connected icons representing an application that is connected to the SSE.
   [ConnectionStatus.Connected]: (

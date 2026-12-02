@@ -18,10 +18,6 @@ const config = {
   },
   resolve: {
     extensions: ['.ts', '.tsx', '.js', '.json', '.ttf', '.mjs'],
-    alias: {
-      // "react/jsx-runtime": require.resolve("react/jsx-runtime"),
-      // "react/jsx-dev-runtime": require.resolve("react/jsx-dev-runtime"),
-    },
   },
   externals: {
     react: 'React',
@@ -61,7 +57,7 @@ const config = {
         loader: 'esbuild-loader',
         options: {
           loader: 'tsx',
-          target: 'es2015',
+          target: 'es2020',
         },
       },
       {
